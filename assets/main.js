@@ -1,5 +1,7 @@
-/* 个人站交互
-   启动遮罩 / 磁吸光标 / 卡片入场 / 逐字浮现 / 滚动进度 / 时钟 / 黑白切换 */
+/* 个人站交互 · v4.1 丝滑性能重制版
+   - 统一 rAF 驱动所有指针交互（磁吸光标 / 卡片微倾 / 聚光 / 视差），彻底消除强制回流与卡顿
+   - 卡片 3D 倾角按尺寸克制收敛（大面板仅 ~1.2° 呼吸感，小卡片 ~2.6°），阻尼平滑回正
+   - 保留全部彩蛋：终端启动 / QQ 暗号 / NOTE-003 切换 / 跨年遥测与等高线脉冲 */
 
 (function () {
   'use strict';
@@ -27,7 +29,7 @@
     Array.prototype.forEach.call(text, function (ch, i) {
       var s = document.createElement('span');
       s.textContent = ch;
-      s.style.animationDelay = (i * 0.045).toFixed(3) + 's';
+      s.style.animationDelay = (i * 0.032).toFixed(3) + 's';
       el.appendChild(s);
     });
   });
@@ -63,7 +65,7 @@
     window.__revealOK = true;
   }
 
-  /* ================= 悬停扫描线 ================= */
+  /* ================= 悬停扫描线 & 取景标 ================= */
   Array.prototype.forEach.call(
     document.querySelectorAll('.shot, .updates li, .work-card, .contact-card'),
     function (el) {
@@ -73,7 +75,6 @@
     }
   );
 
-  /* 作品缩略图的取景标记 */
   Array.prototype.forEach.call(document.querySelectorAll('.work-thumb'), function (t) {
     var a = document.createElement('span');
     a.className = 'aim';
@@ -82,18 +83,18 @@
 
   /* ================= 滚动进度 ================= */
   var bar = document.getElementById('scrollBar');
-  var ticking = false;
+  var scrollTicking = false;
 
   function updateBar() {
-    ticking = false;
+    scrollTicking = false;
     if (!bar) return;
     var h = document.documentElement.scrollHeight - window.innerHeight;
     var p = h > 0 ? Math.min(window.scrollY / h, 1) : 0;
     bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
   }
   window.addEventListener('scroll', function () {
-    if (ticking) return;
-    ticking = true;
+    if (scrollTicking) return;
+    scrollTicking = true;
     requestAnimationFrame(updateBar);
   }, { passive: true });
   window.addEventListener('resize', updateBar);
@@ -110,7 +111,7 @@
     ['INIT', 'survey protocol v4.0 // 2026 → 2027'],
     ['OK',   'host migrated · lnsn-up.github.io'],
     ['OK',   'grid calibrated · 40px'],
-    ['OK',   'contour layer mounted · epoch pulse ready'],
+    ['OK',   'contour flow mounted · epoch pulse ready'],
     ['OK',   'offline work modules · 07 verified'],
     ['INFO', 'indexing cards & note-003 ...'],
     ['OK',   'renderer ready'],
@@ -125,12 +126,12 @@
       boot.classList.add('is-out');
       setTimeout(function () {
         if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
-      }, fast ? 60 : 520);
+      }, fast ? 60 : 480);
     }
     setTimeout(function () {
       playSplit();
-      initCursor();
-    }, fast ? 0 : 280);
+      initPointerSystem();
+    }, fast ? 0 : 220);
   }
 
   function renderLine(animate) {
@@ -166,10 +167,6 @@
     finishBoot(false);
   }
 
-  /* 本次会话已经进过站就不再播启动动画：
-     1) 从站内其它页面点过来（referrer 同源）直接跳过；
-     2) 同标签页里已经按过回车（sessionStorage）也不再重播。
-     以前只判断 referrer，在预览器/新窗口里每次点“主页”都会重播一遍。 */
   var bootSeen = false;
   try {
     var _r = document.referrer || '';
@@ -182,18 +179,18 @@
     window.__bootOK = true;
     if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
     playSplit();
-    initCursor();
+    initPointerSystem();
   } else {
     window.__bootOK = true;
     bootTimer = setInterval(function () {
       if (bootLog.childElementCount >= BOOT_LINES.length) {
         clearInterval(bootTimer);
         bootTimer = null;
-        setTimeout(showReady, 320);
+        setTimeout(showReady, 280);
         return;
       }
       renderLine(true);
-    }, 78);
+    }, 72);
 
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.keyCode === 13) {
@@ -205,14 +202,18 @@
     boot.addEventListener('click', function () { advance(); });
   }
 
-  /* ================= 磁吸光标 ================= */
-  function initCursor() {
-    if (window.__cursorReady) return;
+  /* ================= 统一指针与动效系统（零布局抖动） =================
+     把磁吸光标、卡片克制微倾、聚光与头图视差合并进同一个 rAF 循环：
+     - pointermove 阶段只记录坐标，不做任何 getBoundingClientRect() 或 DOM 写入
+     - 矩形仅在 pointerenter / scroll / resize 时缓存一次
+     - 大卡片微倾按对角线尺寸自动压低（±1.2° 级别），小卡片 ±2.6°，阻尼插值丝滑回正 */
+  function initPointerSystem() {
+    if (window.__pointerSystemReady) return;
     if (reduce) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
+    window.__pointerSystemReady = true;
 
-    window.__cursorReady = true;
-
+    /* 1. 磁吸准星光标 */
     var frame = document.createElement('div');
     frame.className = 'cursor-frame';
     frame.innerHTML = '<i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>';
@@ -224,23 +225,17 @@
     document.body.appendChild(dot);
     root.classList.add('has-cursor');
 
-    var IDLE = 28;
-    var PAD_MIN = 10;
+    var IDLE = 24;
+    var mx = window.innerWidth * 0.5;
+    var my = window.innerHeight * 0.5;
+    var fx = mx, fy = my;
+    var fw = IDLE, fh = IDLE;
+    var cursorVisible = false;
 
-    var mx = window.innerWidth / 2;
-    var my = window.innerHeight / 2;
-    var rx = mx;
-    var ry = my;
-    var target = null;
-    var rect = null;
-    var raf = null;
+    var curTarget = null;
+    var curRect = null;
 
-    frame.style.setProperty('--w', IDLE + 'px');
-    frame.style.setProperty('--h', IDLE + 'px');
-    frame.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
-    dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-
-    var SELECTOR = [
+    var CURSOR_SEL = [
       '[data-magnetic-cursor]',
       'a[href]',
       'button',
@@ -252,344 +247,248 @@
       '[tabindex]:not([tabindex="-1"])'
     ].join(',');
 
-    function measure() {
-      if (!target) { rect = null; return; }
-      var r = target.getBoundingClientRect();
-      rect = { left: r.left, top: r.top, width: r.width, height: r.height };
-      var pad = Math.max(PAD_MIN, Math.round(window.innerWidth / 90));
-      frame.style.setProperty('--w', Math.round(r.width + pad) + 'px');
-      frame.style.setProperty('--h', Math.round(r.height + pad) + 'px');
+    function measureTarget() {
+      if (!curTarget) { curRect = null; return; }
+      var r = curTarget.getBoundingClientRect();
+      curRect = {
+        cx: r.left + r.width * 0.5,
+        cy: r.top + r.height * 0.5,
+        w: Math.round(r.width + 10),
+        h: Math.round(r.height + 8)
+      };
     }
 
-    function tickFrame() {
-      raf = null;
-      var tx = mx;
-      var ty = my;
-      if (target && rect) {
-        tx = rect.left + rect.width / 2;
-        ty = rect.top + rect.height / 2;
+    /* 2. 卡片微倾与聚光状态池 */
+    var cardStates = [];
+    var activeCards = [];
+    var cardMap = new WeakMap();
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.panel, .work-card, .contact-card'),
+      function (el) {
+        var isCompact = el.classList.contains('work-card') || el.classList.contains('contact-card');
+        var st = {
+          el: el,
+          isCompact: isCompact,
+          hover: false,
+          rect: null,
+          maxDeg: isCompact ? 2.6 : 1.15,
+          rx: 0, ry: 0,
+          trx: 0, try: 0,
+          spotX: 0, spotY: 0,
+          active: false
+        };
+        cardStates.push(st);
+        cardMap.set(el, st);
+
+        el.addEventListener('pointerenter', function (e) {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
+          st.hover = true;
+          var r = el.getBoundingClientRect();
+          /* 用当前未大角度旋转的尺寸估算微倾上限，按卡片最大边反比收敛，确保大卡片绝不歪斜 */
+          var maxDim = Math.max(r.width || 300, r.height || 200);
+          st.maxDeg = isCompact
+            ? Math.min(2.8, 900 / maxDim)
+            : Math.min(1.25, 520 / maxDim);
+          st.rect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 };
+          if (!st.active) {
+            st.active = true;
+            activeCards.push(st);
+          }
+          wake();
+        }, { passive: true });
+
+        el.addEventListener('pointerleave', function () {
+          st.hover = false;
+          st.trx = 0;
+          st.try = 0;
+          wake();
+        }, { passive: true });
       }
-      var ease = target ? 0.22 : 0.3;
-      rx += (tx - rx) * ease;
-      ry += (ty - ry) * ease;
-      frame.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
-      if ((tx - rx) * (tx - rx) + (ty - ry) * (ty - ry) > 0.12) {
-        raf = requestAnimationFrame(tickFrame);
-      }
+    );
+
+    /* 3. 顶部氛围图轻量视差 */
+    var banner = document.querySelector('.banner');
+    var bannerRect = null;
+    var bannerHover = false;
+    var bx = 0, by = 0, tbx = 0, tby = 0;
+
+    if (banner) {
+      banner.addEventListener('pointerenter', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        bannerHover = true;
+        var r = banner.getBoundingClientRect();
+        bannerRect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 };
+        wake();
+      }, { passive: true });
+
+      banner.addEventListener('pointerleave', function () {
+        bannerHover = false;
+        tbx = 0;
+        tby = 0;
+        wake();
+      }, { passive: true });
     }
 
-    function schedule() {
-      if (raf == null) raf = requestAnimationFrame(tickFrame);
+    /* 4. 统一 rAF 循环（空闲时自动休眠，零空转） */
+    var rafId = null;
+    function wake() {
+      if (rafId == null) rafId = requestAnimationFrame(step);
     }
 
-    function setTarget(next) {
-      if (target === next) return;
-      target = next;
-      if (target) {
-        measure();
-      } else {
-        frame.style.setProperty('--w', IDLE + 'px');
-        frame.style.setProperty('--h', IDLE + 'px');
-        rect = null;
+    function step() {
+      rafId = null;
+      var keepGoing = false;
+
+      /* 光标点（紧跟）与外框（顺滑阻尼） */
+      if (cursorVisible) {
+        dot.style.transform = 'translate3d(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px,0)';
+
+        var tx = curRect ? curRect.cx : mx;
+        var ty = curRect ? curRect.cy : my;
+        var tw = curRect ? curRect.w : IDLE;
+        var th = curRect ? curRect.h : IDLE;
+
+        var easePos = curRect ? 0.28 : 0.36;
+        fx += (tx - fx) * easePos;
+        fy += (ty - fy) * easePos;
+        fw += (tw - fw) * 0.26;
+        fh += (th - fh) * 0.26;
+
+        frame.style.transform =
+          'translate3d(' + (fx - fw * 0.5).toFixed(1) + 'px,' + (fy - fh * 0.5).toFixed(1) + 'px,0)';
+        frame.style.width = fw.toFixed(1) + 'px';
+        frame.style.height = fh.toFixed(1) + 'px';
+
+        if (
+          Math.abs(tx - fx) > 0.15 ||
+          Math.abs(ty - fy) > 0.15 ||
+          Math.abs(tw - fw) > 0.2 ||
+          Math.abs(th - fh) > 0.2
+        ) {
+          keepGoing = true;
+        }
       }
-      schedule();
+
+      /* 卡片克制微倾 + 聚光 */
+      for (var i = activeCards.length - 1; i >= 0; i--) {
+        var st = activeCards[i];
+        if (st.hover && st.rect) {
+          var relX = mx - st.rect.left;
+          var relY = my - st.rect.top;
+          var nx = Math.max(-1, Math.min(1, (relX / st.rect.width) * 2 - 1));
+          var ny = Math.max(-1, Math.min(1, (relY / st.rect.height) * 2 - 1));
+          st.try = nx * st.maxDeg;
+          st.trx = -ny * st.maxDeg;
+          st.el.style.setProperty('--mx', relX.toFixed(0) + 'px');
+          st.el.style.setProperty('--my', relY.toFixed(0) + 'px');
+        }
+
+        st.rx += (st.trx - st.rx) * 0.16;
+        st.ry += (st.try - st.ry) * 0.16;
+
+        if (!st.hover && Math.abs(st.rx) < 0.015 && Math.abs(st.ry) < 0.015) {
+          st.rx = 0;
+          st.ry = 0;
+          st.el.style.setProperty('--rx', '0deg');
+          st.el.style.setProperty('--ry', '0deg');
+          st.active = false;
+          activeCards.splice(i, 1);
+        } else {
+          st.el.style.setProperty('--rx', st.rx.toFixed(3) + 'deg');
+          st.el.style.setProperty('--ry', st.ry.toFixed(3) + 'deg');
+          keepGoing = true;
+        }
+      }
+
+      /* 头图视差 */
+      if (banner) {
+        if (bannerHover && bannerRect) {
+          var bdx = (mx - (bannerRect.left + bannerRect.width * 0.5)) / bannerRect.width;
+          var bdy = (my - (bannerRect.top + bannerRect.height * 0.5)) / bannerRect.height;
+          tbx = Math.max(-1, Math.min(1, bdx)) * 9;
+          tby = Math.max(-1, Math.min(1, bdy)) * 5;
+        }
+        bx += (tbx - bx) * 0.14;
+        by += (tby - by) * 0.14;
+        if (bannerHover || Math.abs(tbx - bx) > 0.05 || Math.abs(tby - by) > 0.05) {
+          banner.style.setProperty('--bx', bx.toFixed(2) + 'px');
+          banner.style.setProperty('--by', by.toFixed(2) + 'px');
+          keepGoing = true;
+        }
+      }
+
+      if (keepGoing) rafId = requestAnimationFrame(step);
     }
 
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       mx = e.clientX;
       my = e.clientY;
-      dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-      root.classList.add('cursor-in');
-      schedule();
+      if (!cursorVisible) {
+        cursorVisible = true;
+        fx = mx;
+        fy = my;
+        root.classList.add('cursor-in');
+      }
+      wake();
     }, { passive: true });
 
     document.addEventListener('pointerover', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       var node = e.target;
       if (!(node instanceof Element)) return;
-      var hit = node.closest(SELECTOR);
-      if (hit) setTarget(hit);
+      var hit = node.closest(CURSOR_SEL);
+      if (hit !== curTarget) {
+        curTarget = hit;
+        measureTarget();
+        wake();
+      }
     }, true);
 
     document.addEventListener('pointerout', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      if (!target) return;
+      if (!curTarget) return;
       var next = e.relatedTarget;
-      if (next instanceof Node && target.contains(next)) return;
-      setTarget(null);
+      if (next instanceof Node && curTarget.contains(next)) return;
+      curTarget = null;
+      curRect = null;
+      wake();
     }, true);
 
-    window.addEventListener('scroll', function () {
-      measure();
-      if (target) schedule();
-    }, { passive: true });
+    function invalidateRects() {
+      if (curTarget) measureTarget();
+      for (var i = 0; i < activeCards.length; i++) {
+        if (activeCards[i].hover) {
+          var r = activeCards[i].el.getBoundingClientRect();
+          activeCards[i].rect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 };
+        }
+      }
+      if (banner && bannerHover) {
+        var br = banner.getBoundingClientRect();
+        bannerRect = { left: br.left, top: br.top, width: br.width || 1, height: br.height || 1 };
+      }
+      wake();
+    }
 
-    window.addEventListener('resize', function () {
-      measure();
-      if (target) schedule();
-    });
+    var invTicking = false;
+    window.addEventListener('scroll', function () {
+      if (invTicking) return;
+      invTicking = true;
+      requestAnimationFrame(function () {
+        invTicking = false;
+        invalidateRects();
+      });
+    }, { passive: true });
+    window.addEventListener('resize', invalidateRects);
 
     document.addEventListener('mouseleave', function () {
+      cursorVisible = false;
+      curTarget = null;
+      curRect = null;
       root.classList.remove('cursor-in');
     });
   }
-
-  /* ================= 作品卡等高线贴图 =================
-     用和背景同一套 marching squares 生成一张静态等高线 PNG，
-     存进 CSS 变量 --contour-img，作品卡悬停时铺上去。 */
-  (function contourTexture() {
-    var cards = [].slice.call(
-      document.querySelectorAll('.panel, .work-card, .contact-card')
-    );
-    if (!cards.length) return;
-
-    var w = 760, h = 520;
-    var c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    var g = c.getContext('2d');
-    if (!g) return;
-
-    var cell = 20;
-    var cols = Math.ceil(w / cell) + 1;
-    var rows = Math.ceil(h / cell) + 1;
-    var f = new Float32Array(cols * rows);
-
-    function hs(a, b) {
-      var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-      return n - Math.floor(n);
-    }
-    function sm(t) { return t * t * (3 - 2 * t); }
-    function nz(a, b) {
-      var ai = Math.floor(a), bi = Math.floor(b);
-      var af = a - ai, bf = b - bi;
-      var u = sm(af), v = sm(bf);
-      var p = hs(ai, bi), q = hs(ai + 1, bi);
-      var r = hs(ai, bi + 1), s = hs(ai + 1, bi + 1);
-      var pq = p + (q - p) * u, rs = r + (s - r) * u;
-      return pq + (rs - pq) * v;
-    }
-    function fb(a, b) {
-      return 0.66 * nz(a, b) + 0.34 * nz(a * 2.1 + 7.3, b * 2.1 + 1.7);
-    }
-
-    for (var j = 0; j < rows; j++) {
-      for (var i = 0; i < cols; i++) {
-        f[j * cols + i] = fb(i * cell / 200, j * cell / 200);
-      }
-    }
-
-    var CASES = [
-      [], [[3, 0]], [[0, 1]], [[3, 1]],
-      [[1, 2]], [[3, 0], [1, 2]], [[0, 2]], [[3, 2]],
-      [[2, 3]], [[2, 0]], [[0, 1], [2, 3]], [[2, 1]],
-      [[1, 3]], [[1, 0]], [[0, 3]], []
-    ];
-
-    function lp(a, b, t) { return a + (b - a) * t; }
-
-    function edge(id, x0, y0, x1, y1, v0, v1, v2, v3, L) {
-      var t;
-      if (id === 0) {
-        if (v1 === v0) return null;
-        t = (L - v0) / (v1 - v0);
-        return [lp(x0, x1, t), y0];
-      }
-      if (id === 1) {
-        if (v2 === v1) return null;
-        t = (L - v1) / (v2 - v1);
-        return [x1, lp(y0, y1, t)];
-      }
-      if (id === 2) {
-        if (v2 === v3) return null;
-        t = (L - v3) / (v2 - v3);
-        return [lp(x0, x1, t), y1];
-      }
-      if (v3 === v0) return null;
-      t = (L - v0) / (v3 - v0);
-      return [x0, lp(y0, y1, t)];
-    }
-
-    g.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-    g.lineWidth = 1;
-    g.lineCap = 'round';
-
-    for (var k = 0; k < 6; k++) {
-      var L = 0.38 + k * 0.045;
-      g.beginPath();
-      for (var jj = 0; jj < rows - 1; jj++) {
-        for (var ii = 0; ii < cols - 1; ii++) {
-          var v0 = f[jj * cols + ii];
-          var v1 = f[jj * cols + ii + 1];
-          var v2 = f[(jj + 1) * cols + ii + 1];
-          var v3 = f[(jj + 1) * cols + ii];
-          var idx = (v0 > L ? 1 : 0) | (v1 > L ? 2 : 0) |
-                    (v2 > L ? 4 : 0) | (v3 > L ? 8 : 0);
-          var seg = CASES[idx];
-          if (!seg.length) continue;
-          var x0 = ii * cell, y0 = jj * cell;
-          var x1 = x0 + cell, y1 = y0 + cell;
-          for (var s = 0; s < seg.length; s++) {
-            var A = edge(seg[s][0], x0, y0, x1, y1, v0, v1, v2, v3, L);
-            var B = edge(seg[s][1], x0, y0, x1, y1, v0, v1, v2, v3, L);
-            if (!A || !B) continue;
-            g.moveTo(A[0], A[1]);
-            g.lineTo(B[0], B[1]);
-          }
-        }
-      }
-      g.stroke();
-    }
-
-    try {
-      document.documentElement.style.setProperty(
-        '--contour-img', 'url(' + c.toDataURL('image/png') + ')'
-      );
-    } catch (e) {}
-
-    /* 每个方块都塞一层纹理 */
-    cards.forEach(function (el) {
-      var d = document.createElement('div');
-      d.className = 'tex';
-      d.setAttribute('aria-hidden', 'true');
-      el.insertBefore(d, el.firstChild);
-    });
-  })();
-
-  /* ================= 指针特效 =================
-     1. 卡片聚光：柔光跟着鼠标走
-     2. 图标磁吸：图标朝光标挪几像素
-     3. 顶部大图：轻微视差（放大交给 CSS hover）
-     4. 作品卡：跟着光标 3D 倾斜 + 等高线纹理视差
-     全部只在有精确指针的设备上启用。 */
-  (function pointerFX() {
-    if (reduce) return;
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-
-    /* 1. 聚光 */
-    Array.prototype.forEach.call(
-      document.querySelectorAll('.panel, .work-card, .contact-card'),
-      function (el) {
-        var raf = null, mx = 0, my = 0;
-        el.addEventListener('pointermove', function (e) {
-          var r = el.getBoundingClientRect();
-          mx = e.clientX - r.left;
-          my = e.clientY - r.top;
-          if (raf) return;
-          raf = requestAnimationFrame(function () {
-            raf = null;
-            el.style.setProperty('--mx', mx + 'px');
-            el.style.setProperty('--my', my + 'px');
-          });
-        }, { passive: true });
-      }
-    );
-
-    /* 2. 图标磁吸 */
-    Array.prototype.forEach.call(
-      document.querySelectorAll('.link-grid a svg, .contact-card svg'),
-      function (svg) {
-        var host = svg.parentNode;
-        host.addEventListener('pointermove', function (e) {
-          var r = host.getBoundingClientRect();
-          var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2 || 1);
-          var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2 || 1);
-          svg.style.transform = 'translate(' +
-            (dx * 3).toFixed(2) + 'px,' + (dy * 3).toFixed(2) + 'px)';
-        }, { passive: true });
-        host.addEventListener('pointerleave', function () {
-          svg.style.transform = '';
-        });
-      }
-    );
-
-    /* 3. 大图视差 */
-    var banner = document.querySelector('.banner');
-    if (banner) {
-      banner.addEventListener('pointermove', function (e) {
-        var r = banner.getBoundingClientRect();
-        var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
-        var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-        banner.style.setProperty('--bx', (dx * 10).toFixed(2) + 'px');
-        banner.style.setProperty('--by', (dy * 6).toFixed(2) + 'px');
-      }, { passive: true });
-      banner.addEventListener('pointerleave', function () {
-        banner.style.setProperty('--bx', '0px');
-        banner.style.setProperty('--by', '0px');
-      });
-    }
-
-    /* 4. 所有方块：3D 倾斜 + 等高线纹理视差
-       注意：方块本身带 transform，getBoundingClientRect 会随旋转变大，
-       拿它算比例会“自我抵消”，越靠近边缘越不跟手。
-       所以用 offsetWidth/Height（不受 transform 影响）做归一化，
-       中心点用 rect 的中心（绕中心旋转，中心不变）。
-
-       边缘跳动的成因：卡片一转，投影轮廓会挪开，光标正好在边上时
-       会反复触发 pointerleave / pointerenter，卡片就在“回正—再倾”之间抖。
-       所以离开时先看光标是否还在卡片的“未旋转矩形”里，在就不回正。 */
-    var tilted = [];
-
-    function resetCard(card) {
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-      card.style.setProperty('--cx', '0px');
-      card.style.setProperty('--cy', '0px');
-      var i = tilted.indexOf(card);
-      if (i !== -1) tilted.splice(i, 1);
-    }
-
-    /* 未受 transform 影响的布局矩形 */
-    function layoutBox(el) {
-      var p = el.offsetParent || document.body;
-      var pr = p.getBoundingClientRect();
-      var left = pr.left + p.clientLeft + el.offsetLeft;
-      var top = pr.top + p.clientTop + el.offsetTop;
-      return { left: left, top: top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
-    }
-
-    function inBox(b, x, y, pad) {
-      return x >= b.left - pad && x <= b.right + pad &&
-             y >= b.top - pad && y <= b.bottom + pad;
-    }
-
-    Array.prototype.forEach.call(
-      document.querySelectorAll('.panel, .work-card, .contact-card'),
-      function (card) {
-        card.addEventListener('pointermove', function (e) {
-          if (tilted.indexOf(card) === -1) tilted.push(card);
-
-          var r = card.getBoundingClientRect();
-          var w = card.offsetWidth || 1;
-          var h = card.offsetHeight || 1;
-          var dx = (e.clientX - (r.left + r.width / 2)) / (w / 2);
-          var dy = (e.clientY - (r.top + r.height / 2)) / (h / 2);
-          dx = Math.max(-1, Math.min(1, dx));
-          dy = Math.max(-1, Math.min(1, dy));
-          card.style.setProperty('--ry', (dx * 15).toFixed(2) + 'deg');
-          card.style.setProperty('--rx', (-dy * 15).toFixed(2) + 'deg');
-          card.style.setProperty('--cx', (dx * 14).toFixed(1) + 'px');
-          card.style.setProperty('--cy', (dy * 10).toFixed(1) + 'px');
-        }, { passive: true });
-
-        card.addEventListener('pointerleave', function (e) {
-          /* 旋转会让投影轮廓挪开，光标可能已经不在卡片上但还在原矩形里；
-             这种情况先不回正，等光标真正离开矩形再收 */
-          if (inBox(layoutBox(card), e.clientX, e.clientY, 1)) return;
-          resetCard(card);
-        }, { passive: true });
-      }
-    );
-
-    /* 光标走远时，把所有还停在倾斜状态的卡片收回来 */
-    window.addEventListener('pointermove', function (e) {
-      if (!tilted.length) return;
-      for (var i = tilted.length - 1; i >= 0; i--) {
-        if (!inBox(layoutBox(tilted[i]), e.clientX, e.clientY, 1)) resetCard(tilted[i]);
-      }
-    }, { passive: true });
-  })();
 
   /* ================= 导航高亮 ================= */
   var here = location.pathname.split('/').pop();
@@ -714,9 +613,7 @@
       var item = NOTES[key];
       if (!item) return;
       quotePanel.classList.toggle('is-nye', !!item.nye);
-      if (quoteKicker) {
-        quoteKicker.hidden = !item.kicker;
-      }
+      if (quoteKicker) quoteKicker.hidden = !item.kicker;
       if (quoteDate) quoteDate.textContent = item.date;
       if (quoteId) quoteId.textContent = item.id;
 
@@ -725,7 +622,7 @@
       Array.prototype.forEach.call(item.text, function (ch, i) {
         var s = document.createElement('span');
         s.textContent = ch;
-        s.style.animationDelay = (i * 0.022).toFixed(3) + 's';
+        s.style.animationDelay = (i * 0.02).toFixed(3) + 's';
         quoteText.appendChild(s);
       });
       requestAnimationFrame(function () {
@@ -784,13 +681,10 @@
         if (labelEl) labelEl.textContent = '2026 ELAPSED';
         if (pctEl) pctEl.textContent = pct.toFixed(2) + '%';
         if (fillEl) fillEl.style.width = pct.toFixed(2) + '%';
-        if (bannerTag) bannerTag.setAttribute('data-state', 'countdown');
       } else {
         if (!crossedOnce) {
           crossedOnce = true;
-          if (typeof window.triggerEpochPulse === 'function') {
-            window.triggerEpochPulse();
-          }
+          if (typeof window.triggerEpochPulse === 'function') window.triggerEpochPulse();
         }
         var elapsed = Math.floor((now - TARGET_2027) / 1000);
         var ed = Math.floor(elapsed / 86400);
@@ -811,14 +705,12 @@
     function firePulse(ev) {
       var x = ev && typeof ev.clientX === 'number' ? ev.clientX : window.innerWidth * 0.5;
       var y = ev && typeof ev.clientY === 'number' ? ev.clientY : window.innerHeight * 0.35;
-      if (typeof window.triggerEpochPulse === 'function') {
-        window.triggerEpochPulse(x, y);
-      }
+      if (typeof window.triggerEpochPulse === 'function') window.triggerEpochPulse(x, y);
       if (statusEl) {
         var prev = statusEl.getAttribute('data-default') || statusEl.textContent;
         statusEl.setAttribute('data-default', prev);
         statusEl.textContent = 'PULSE SENT · HELLO 2027';
-        statusEl.style.color = 'var(--red)';
+        statusEl.style.color = 'var(--accent)';
         clearTimeout(statusEl._t);
         statusEl._t = setTimeout(function () {
           statusEl.textContent = prev;

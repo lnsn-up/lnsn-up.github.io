@@ -479,8 +479,8 @@
       ctx.lineTo(w, descY);
       ctx.stroke();
 
-      // Baseline (Red)
-      ctx.strokeStyle = isDark ? 'rgba(255, 90, 79, 0.65)' : 'rgba(239, 68, 68, 0.45)';
+      // Baseline (Emerald in dark, Red in light)
+      ctx.strokeStyle = isDark ? 'rgba(46, 229, 141, 0.72)' : 'rgba(239, 68, 68, 0.45)';
       ctx.beginPath();
       ctx.moveTo(0, baselineY);
       ctx.lineTo(w, baselineY);
