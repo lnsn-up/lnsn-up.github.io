@@ -3,41 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TALOS AIC // 极简黑白地形测绘协议</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono for clean minimalist architectural typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            mono: {
-              50: '#F9FAFB',
-              100: '#F3F4F6',
-              200: '#E5E7EB',
-              300: '#D1D5DB',
-              400: '#9CA3AF',
-              500: '#6B7280',
-              600: '#4B5563',
-              700: '#374151',
-              800: '#1F2937',
-              900: '#111827',
-              950: '#0A0A0A',
-            }
-          },
-          fontFamily: {
-            sans: ['"Inter"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <title>TALOS AIC // 地形测绘协议 · 江虎</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230A0A0A'/%3E%3Ctext x='50' y='71' font-size='52' font-family='monospace' font-weight='700' fill='%23F8F9FA' text-anchor='middle'%3EJH%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#08090a">
+  <link rel="stylesheet" href="works-ui.css">
+  <script src="works-chrome.js"></script>
+  <script src="vendor/three.min.js"></script>
 
   <style>
     * {
@@ -48,7 +19,7 @@
       background-color: #F8F9FA;
       color: #111827;
       overflow: hidden;
-      font-family: 'JetBrains Mono', 'Inter', monospace;
+      font-family: var(--work-mono);
     }
 
     /* Minimalist frosted white paper card */
@@ -127,16 +98,16 @@
     <canvas id="webgl-canvas" class="w-full h-full block"></canvas>
   </div>
 
-  <header class="relative z-20 w-full px-6 py-3 flex items-center justify-between border-b border-black/[0.06] bg-white/80 backdrop-blur-md">
+  <header class="relative z-20 w-full px-4 py-2.5 flex items-center justify-between gap-2 border-b border-black/[0.06] bg-white/80 backdrop-blur-md">
     <!-- Left: Title & Minimalist Branding -->
-    <div class="flex items-center space-x-4">
-      <div class="w-2.5 h-6 bg-black"></div>
-      <div>
-        <div class="flex items-center space-x-2">
-          <span class="font-sans font-bold text-base tracking-wider text-black">TALOS SURVEY</span>
+    <div class="flex items-center space-x-3 min-w-0">
+      <div class="w-2 h-6 bg-black flex-shrink-0"></div>
+      <div class="min-w-0">
+        <div class="flex items-center space-x-2 whitespace-nowrap">
+          <span class="font-sans font-bold text-sm tracking-wider text-black">TALOS SURVEY</span>
           <span class="text-[10px] px-1.5 py-0.5 bg-black/5 text-mono-700 border border-black/10 rounded font-mono font-medium">AIC-PROTO</span>
         </div>
-        <div class="text-[10px] text-mono-400 tracking-wider flex items-center space-x-2.5 mt-0.5">
+        <div class="text-[10px] text-mono-400 tracking-wider flex items-center space-x-2 mt-0.5 whitespace-nowrap">
           <span>SEED: <strong id="lbl-seed" class="text-black font-mono font-semibold">0x48A2</strong></span>
           <span class="text-mono-300">/</span>
           <span id="lbl-biome" class="text-mono-600 font-medium">高地山脊 (RIDGE)</span>
@@ -147,37 +118,37 @@
     </div>
 
     <!-- Center: View Mode Switch & Randomize Terrain -->
-    <div class="flex items-center space-x-2">
+    <div class="flex items-center space-x-2 flex-shrink-0">
       <!-- Random Terrain Regeneration Button -->
-      <button id="btn-random-terrain" class="mono-btn px-3 py-1.5 text-xs text-black font-semibold rounded-md flex items-center space-x-1.5 shadow-sm" title="随机生成全新地貌">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+      <button id="btn-random-terrain" class="mono-btn px-2.5 py-1.5 text-xs text-black font-semibold rounded-md flex items-center space-x-1.5 shadow-sm whitespace-nowrap" title="随机生成全新地貌">
+        <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         <span>随机重构地貌</span>
       </button>
 
       <!-- Center View Mode Toggle -->
-      <div class="flex items-center p-0.5 bg-mono-100 border border-black/5 rounded-md space-x-0.5">
-        <button id="btn-view-2d" class="mono-btn active px-3 py-1 text-xs tracking-wide font-medium rounded">
-          2D 平面测绘
+      <div class="flex items-center p-0.5 bg-mono-100 border border-black/5 rounded-md space-x-0.5 flex-shrink-0">
+        <button id="btn-view-2d" class="mono-btn active px-2.5 py-1 text-xs tracking-wide font-medium rounded whitespace-nowrap">
+          2D 测绘
         </button>
-        <button id="btn-view-3d" class="mono-btn px-3 py-1 text-xs tracking-wide font-medium rounded">
-          3D 投影视角
+        <button id="btn-view-3d" class="mono-btn px-2.5 py-1 text-xs tracking-wide font-medium rounded whitespace-nowrap">
+          3D 视角
         </button>
       </div>
     </div>
 
     <!-- Right: Telemetry & Orientation Mode -->
-    <div class="flex items-center space-x-3 text-xs">
-      <div class="flex items-center bg-mono-100 p-0.5 rounded-md border border-black/5 text-[11px]">
-        <button id="btn-drag-elevate" class="px-2.5 py-1 rounded text-white bg-black font-medium" title="鼠标左键抬升等高线，右键旋转视角">
-          左键：等高隆起
+    <div class="flex items-center space-x-2 text-xs flex-shrink-0">
+      <div class="flex items-center bg-mono-100 p-0.5 rounded-md border border-black/5 text-[11px] flex-shrink-0">
+        <button id="btn-drag-elevate" class="px-2 py-1 rounded text-white bg-black font-medium whitespace-nowrap" title="鼠标左键抬升等高线，右键旋转视角">
+          左键：隆起
         </button>
-        <button id="btn-drag-orbit" class="px-2.5 py-1 rounded text-mono-500 hover:text-black" title="鼠标左键直接旋转三维视角">
-          左键：自由旋转
+        <button id="btn-drag-orbit" class="px-2 py-1 rounded text-mono-500 hover:text-black whitespace-nowrap" title="鼠标左键直接旋转三维视角">
+          左键：旋转
         </button>
       </div>
-      <div class="hidden lg:flex items-center space-x-1.5 pl-2 text-[10px] text-mono-400 font-mono">
+      <div class="hidden items-center space-x-1.5 pl-1 text-[10px] text-mono-400 font-mono">
         <span class="w-1.5 h-1.5 rounded-full bg-black/60"></span>
-        <span>AUDIO ACTIVE</span>
+        <span>AUDIO</span>
       </div>
     </div>
   </header>
@@ -523,18 +494,18 @@
     uniform bool u_major_lines;
     uniform vec2 u_mouse;
     uniform float u_mouse_active;
+    uniform float u_dark;
 
     varying vec2 vUv;
     varying float vElevation;
     varying vec3 vNormalVec;
     varying vec3 vWorldPos;
 
-    // Elegant monochrome architectural paper relief
+    // Monochrome relief (supports both dark industrial & light architectural blueprint)
     vec3 getMonochromeRelief(float elevNorm) {
-      // Subtle paper-gray to pure architectural white
-      vec3 cValley = vec3(0.92, 0.93, 0.95);
-      vec3 cMid = vec3(0.96, 0.97, 0.98);
-      vec3 cPeak = vec3(1.0, 1.0, 1.0);
+      vec3 cValley = mix(vec3(0.92, 0.93, 0.95), vec3(0.035, 0.04, 0.05), u_dark);
+      vec3 cMid    = mix(vec3(0.96, 0.97, 0.98), vec3(0.075, 0.082, 0.095), u_dark);
+      vec3 cPeak   = mix(vec3(1.0, 1.0, 1.0),    vec3(0.145, 0.155, 0.175), u_dark);
       if (elevNorm < 0.5) return mix(cValley, cMid, elevNorm / 0.5);
       return mix(cMid, cPeak, (elevNorm - 0.5) / 0.5);
     }
@@ -542,16 +513,17 @@
     void main() {
       // Normalized elevation [-45m to +140m]
       float elevNorm = clamp((vElevation + 45.0) / 185.0, 0.0, 1.0);
-      vec3 baseColor = u_shading ? getMonochromeRelief(elevNorm) : vec3(0.97, 0.975, 0.98);
+      vec3 flatBase = mix(vec3(0.97, 0.975, 0.98), vec3(0.055, 0.06, 0.07), u_dark);
+      vec3 baseColor = u_shading ? getMonochromeRelief(elevNorm) : flatBase;
 
       // Soft architectural diffuse directional lighting
       vec3 lightDir = normalize(vec3(-0.35, 0.5, 0.78));
       float diffuse = max(dot(vNormalVec, lightDir), 0.25);
       if (u_shading) {
-        baseColor *= (0.78 + 0.22 * diffuse);
+        baseColor *= mix(0.78 + 0.22 * diffuse, 0.72 + 0.45 * diffuse, u_dark);
       }
 
-      // Crisp black screen-space contour lines
+      // Crisp screen-space contour lines
       float val = vElevation / u_interval;
       float fracVal = fract(val);
       float lineDist = min(fracVal, 1.0 - fracVal);
@@ -568,25 +540,25 @@
         majorIntensity = 1.0 - smoothstep(0.0, fwMajor * (u_line_width * 2.0), lineDistMajor);
       }
 
-      // Pure stark black contour pigment
-      vec3 minorContourColor = vec3(0.25, 0.27, 0.30);
-      vec3 majorContourColor = vec3(0.05, 0.05, 0.05);
+      vec3 minorContourColor = mix(vec3(0.25, 0.27, 0.30), vec3(0.42, 0.45, 0.52), u_dark);
+      vec3 majorContourColor = mix(vec3(0.05, 0.05, 0.05), vec3(0.94, 0.95, 0.97), u_dark);
 
       vec3 finalColor = baseColor;
-      finalColor = mix(finalColor, minorContourColor, lineIntensity * 0.7);
+      finalColor = mix(finalColor, minorContourColor, lineIntensity * mix(0.7, 0.58, u_dark));
       finalColor = mix(finalColor, majorContourColor, majorIntensity * 0.95);
 
       // Subtle architectural coordinates grid
       vec2 grid = abs(fract(vWorldPos.xy / 50.0 - 0.5) - 0.5) / fwidth(vWorldPos.xy / 50.0);
       float gridLine = 1.0 - min(min(grid.x, grid.y), 1.0);
-      finalColor -= vec3(0.06) * gridLine * 0.35;
+      finalColor += mix(-vec3(0.06), vec3(0.07), u_dark) * gridLine * 0.35;
 
       // Mouse proximity indicator ring
       if (u_mouse_active > 0.01) {
         float dMouse = distance(vWorldPos.xy, u_mouse);
         float ringDist = abs(dMouse - 42.0);
         float ring = 1.0 - smoothstep(0.0, 2.0, ringDist);
-        finalColor = mix(finalColor, vec3(0.0), ring * 0.35 * u_mouse_active);
+        vec3 ringCol = mix(vec3(0.0), vec3(1.0, 0.353, 0.31), u_dark);
+        finalColor = mix(finalColor, ringCol, ring * mix(0.35, 0.65, u_dark) * u_mouse_active);
       }
 
       // Floating tablet boundary clipping
@@ -762,7 +734,7 @@
     const canvas = document.getElementById('webgl-canvas');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xF8F9FA);
+    scene.background = new THREE.Color(window.isWorkDark && window.isWorkDark() ? 0x08090a : 0xF8F9FA);
 
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
     camera.position.set(0, 0, State.orbit.radius);
@@ -791,6 +763,7 @@
       u_line_width: { value: 1.5 },
       u_shading: { value: State.shading },
       u_major_lines: { value: State.majorLines },
+      u_dark: { value: (window.isWorkDark && window.isWorkDark()) ? 1.0 : 0.0 },
       u_ripples: {
         value: [
           new THREE.Vector4(0, 0, -100, 0),
@@ -813,10 +786,23 @@
     scene.add(terrainMesh);
 
     // Subtle hairline grid helper
-    const gridHelper = new THREE.GridHelper(440, 22, 0xD1D5DB, 0xE5E7EB);
-    gridHelper.rotation.x = Math.PI / 2;
-    gridHelper.position.z = -35;
-    scene.add(gridHelper);
+    let gridHelper = null;
+    function rebuildGrid(isDark) {
+      if (gridHelper) scene.remove(gridHelper);
+      gridHelper = new THREE.GridHelper(440, 22, isDark ? 0x262932 : 0xD1D5DB, isDark ? 0x16181e : 0xE5E7EB);
+      gridHelper.rotation.x = Math.PI / 2;
+      gridHelper.position.z = -35;
+      scene.add(gridHelper);
+    }
+    rebuildGrid(window.isWorkDark && window.isWorkDark());
+
+    window.addEventListener('talos-theme-change', (ev) => {
+      const dark = !!(ev.detail && ev.detail.dark);
+      uniforms.u_dark.value = dark ? 1.0 : 0.0;
+      scene.background.setHex(dark ? 0x08090a : 0xF8F9FA);
+      rebuildGrid(dark);
+      if (typeof updateProfileGraph === 'function') updateProfileGraph();
+    });
 
     const F2 = 0.5 * (Math.sqrt(3.0) - 1.0);
     const G2 = (3.0 - Math.sqrt(3.0)) / 6.0;
@@ -1251,9 +1237,10 @@
       const xEnd = 190;
       let maxElev = -999;
 
+      const isDark = window.isWorkDark && window.isWorkDark();
       pCtx.beginPath();
       pCtx.lineWidth = 2.5;
-      pCtx.strokeStyle = '#0A0A0A';
+      pCtx.strokeStyle = isDark ? '#f7f7f8' : '#0A0A0A';
 
       for (let i = 0; i <= samples; i++) {
         const t = i / samples;
@@ -1273,7 +1260,7 @@
       pCtx.lineTo(0, h);
       pCtx.closePath();
       const grad = pCtx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, 'rgba(0, 0, 0, 0.08)');
+      grad.addColorStop(0, isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.08)');
       grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
       pCtx.fillStyle = grad;
       pCtx.fill();
@@ -1286,7 +1273,7 @@
 
       pCtx.beginPath();
       pCtx.arc(markX, markY, 5, 0, Math.PI * 2);
-      pCtx.fillStyle = '#0A0A0A';
+      pCtx.fillStyle = isDark ? '#ff5a4f' : '#0A0A0A';
       pCtx.fill();
 
       profilePeak.textContent = `PEAK: ${maxElev >= 0 ? '+' : ''}${maxElev.toFixed(1)}m`;

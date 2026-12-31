@@ -40,11 +40,11 @@ setTimeout(function () {
 <div class="boot" id="boot" aria-hidden="true">
   <div class="boot-bar">
     <span class="boot-dots"><i></i><i></i><i></i></span>
-    <span class="boot-title">root@jianghu: ~ / survey</span>
-    <span class="boot-mode">PROTOCOL v3.5</span>
+    <span class="boot-title">root@lnsn-up: ~ / survey</span>
+    <span class="boot-mode">PROTOCOL v4.0</span>
   </div>
   <pre class="boot-log" id="bootLog"></pre>
-  <div class="boot-input"><span class="boot-ps">root@jianghu:~$</span><span class="boot-caret"></span></div>
+  <div class="boot-input"><span class="boot-ps">root@lnsn-up:~$</span><span class="boot-caret"></span></div>
 </div>
 <noscript><style>.boot{display:none!important}</style></noscript>
 
@@ -66,7 +66,7 @@ setTimeout(function () {
     <div class="topbar-stat" aria-hidden="true">
       <span><i class="live"></i>ONLINE</span>
       <span>PAGE 01/05</span>
-      <span>BUILD 261021</span>
+      <span>BUILD 261231</span>
     </div>
 
     <nav class="tabs" id="tabs" aria-label="主导航">
@@ -83,8 +83,11 @@ setTimeout(function () {
 <section class="banner">
   <img src="assets/banner.jpg" alt="" aria-hidden="true" />
   <div class="banner-inner">
-      <p class="banner-slogan">我是数字</p>
-    <span class="banner-tag">SURVEY · 2026</span>
+    <p class="banner-slogan">我是数字</p>
+    <button type="button" class="banner-tag" id="bannerEpoch" title="点击发射 2027 等高线测绘脉冲">
+      <i class="live-red" aria-hidden="true"></i>
+      <span>SURVEY · 2026 → 2027</span>
+    </button>
   </div>
 </section>
 
@@ -113,18 +116,22 @@ setTimeout(function () {
 
       <!-- ✏️【改这里】状态条文字，跑马灯效果 -->
       <div class="ticker"><div class="ticker-track">
-        <span>慢一点没关系，别停就行 · KEEP GOING · 高三备考中 ·</span>
-        <span aria-hidden="true">慢一点没关系，别停就行 · KEEP GOING · 高三备考中 ·</span>
+        <span>慢一点没关系，别停就行 · KEEP GOING · 2026 → 2027 · 高三备考中 ·</span>
+        <span aria-hidden="true">慢一点没关系，别停就行 · KEEP GOING · 2026 → 2027 · 高三备考中 ·</span>
       </div></div>
     </section>
 
     <section class="panel">
       <div class="panel-head"><span>LINKS</span><span class="zh">链接</span><span class="idx"></span></div>
-      <!-- ✏️【改这里】邮箱地址 -->
+      <!-- ✏️【改这里】邮箱、GitHub 与 QQ 暗号入口 -->
       <div class="link-grid link-grid-single">
         <a href="mailto:aichicucumber@gmail.com">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
           <span>aichicucumber@gmail.com</span>
+        </a>
+        <a href="https://github.com/lnsn-up" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>github.com/lnsn-up</span>
         </a>
         <a href="#" class="qq-entry" id="qqEntry">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.5-.6L3 21l1.6-4.6A8.3 8.3 0 0 1 3.4 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.6 8.4Z"/></svg>
@@ -160,37 +167,79 @@ setTimeout(function () {
   <!-- ---------- 中栏 ---------- -->
   <div class="col-mid">
 
-    <section class="panel quote">
-      <!-- ✏️【改这里】一句你自己的话 -->
-      <p class="quote-text" data-split>本质从现象内化而来，行为从现象外化而来。</p>
+    <section class="panel quote is-nye" id="notePanel">
+      <div class="quote-kicker" id="noteKicker"><i aria-hidden="true"></i>NYE MANIFESTO · 2026 → 2027</div>
+      <!-- ✏️【改这里】一句你自己的话（支持切换 NOTE-003 与 NOTE-001） -->
+      <p class="quote-text" id="noteText" data-split>上学是服从性测试，高考是筛选，既然无论如何都是要经过筛选的，那服从性测试恕我不奉陪了。</p>
       <div class="quote-foot">
-        <span class="mono">2026.10.21</span>
-        <span class="mono dim">/ NOTE-001</span>
+        <span class="quote-meta">
+          <span class="mono" id="noteDate">2026.12.31 → 2027</span>
+          <span class="mono dim" id="noteId">/ NOTE-003</span>
+        </span>
+        <span class="quote-switch" role="group" aria-label="切换便签">
+          <button type="button" class="active" data-note="003" aria-pressed="true">NOTE-003</button>
+          <button type="button" data-note="001" aria-pressed="false">NOTE-001</button>
+        </span>
+      </div>
+    </section>
+
+    <section class="panel epoch-panel">
+      <div class="epoch-strip">
+        <div class="epoch-strip-left">
+          <span class="epoch-badge" id="epochBadge">2026 → 2027</span>
+          <span class="epoch-clock" id="epochClock">T-00:00:00</span>
+        </div>
+        <div class="epoch-strip-mid">
+          <div class="epoch-bar-meta">
+            <span id="epochLabel">2026 ELAPSED</span>
+            <span id="epochPct">99.90%</span>
+          </div>
+          <div class="epoch-track"><span class="epoch-fill" id="epochFill"></span></div>
+        </div>
+        <div class="epoch-strip-right">
+          <span class="epoch-status" id="epochStatus">CST · lnsn-up.github.io</span>
+          <button type="button" class="epoch-ping" id="epochPing" title="向等高线背景发送跨年测绘脉冲">PULSE</button>
+        </div>
       </div>
     </section>
 
     <section class="panel" id="updates">
       <div class="panel-head"><span>UPDATES</span><span class="zh">更新记录</span><span class="idx"></span></div>
-      <!-- ✏️【改这里】每条 = 日期 + 分类 + 标题。复制一行 <li> 就能加一条 -->
+      <!-- ✏️【改这里】每条 = 日期 + 分类 + 标题（与 updates.html 保持同步） -->
       <ul class="updates">
       <li>
-        <span class="date">261021</span>
+        <span class="date">261231</span>
+        <span class="tag is-nye">跨年</span>
+        <span class="title">跨年迁移至 lnsn-up.github.io
+          <span class="sub">旧号丢了，但站还在；作品页全部离线化并统一暗黑主题</span>
+        </span>
+      </li>
+      <li>
+        <span class="date">261231</span>
+        <span class="tag">记录</span>
+        <span class="title">2026 最后一天，留下 NOTE-003
+          <span class="sub">服从性测试恕我不奉陪，2027 按自己的节奏走</span>
+        </span>
+      </li>
+      <li>
+        <span class="date">261023</span>
         <span class="tag">日常</span>
-        <span class="title">个人站正式上线
-          <span class="sub">换了新的样子</span>
+        <span class="title">重整界面与等高线、迷雾和 3D 悬停
+          <span class="sub">补上作品缩略图，修掉卡片边缘抖动</span>
         </span>
       </li>
       <li>
         <span class="date">261021</span>
         <span class="tag">日常</span>
-        <span class="title">换成自己的头像和邮箱
+        <span class="title">个人站正式上线
+          <span class="sub">换了新的样子，顺手加上头像、邮箱和 QQ 暗号入口</span>
         </span>
       </li>
       <li>
         <span class="date">261018</span>
         <span class="tag">日常</span>
-        <span class="title">开始整理以前做过的东西
-          <span class="sub">准备陆续搬到作品页</span>
+        <span class="title">模考成绩出来，顺手整理旧作品
+          <span class="sub">比上次低了两分，还能接受；开始陆续搬到作品页</span>
         </span>
       </li>
       <li>
@@ -198,27 +247,6 @@ setTimeout(function () {
         <span class="tag">记录</span>
         <span class="title">重新翻了一遍高一的书
           <span class="sub">发现当时根本没懂</span>
-        </span>
-      </li>
-      <li>
-        <span class="date">260928</span>
-        <span class="tag">心情</span>
-        <span class="title">连续一周没睡好
-          <span class="sub">晚上躺下脑子停不下来</span>
-        </span>
-      </li>
-      <li>
-        <span class="date">260915</span>
-        <span class="tag">日常</span>
-        <span class="title">把手机调成黑白
-          <span class="sub">确实没那么想玩了</span>
-        </span>
-      </li>
-      <li>
-        <span class="date">260901</span>
-        <span class="tag">心情</span>
-        <span class="title">开学第一周
-          <span class="sub">作息还没倒过来</span>
         </span>
       </li>
     </ul>
@@ -229,7 +257,7 @@ setTimeout(function () {
       <div class="panel-head"><span>GALLERY</span><span class="zh">作品集</span><span class="idx"></span></div>
       <!-- ✏️【改这里】每格作品：改编号、名字、类型、年份、链接 -->
       <div class="gallery">
-        <a class="shot shot-a has-img" data-idx="01" href="works/terrain-survey.html" target="_blank" rel="noopener">
+        <a class="shot shot-a has-img" data-idx="01" href="works/terrain-survey.html">
           <img class="shot-img" src="works/thumbs/terrain-survey.jpg" alt="" loading="lazy" />
           <span class="shot-idx">01</span>
           <span class="shot-name">地形测绘</span>
@@ -237,7 +265,7 @@ setTimeout(function () {
           <span class="shot-go">VIEW →</span>
         </a>
 
-        <a class="shot shot-b has-img" data-idx="02" href="works/tank-aim.html" target="_blank" rel="noopener">
+        <a class="shot shot-b has-img" data-idx="02" href="works/tank-aim.html">
           <img class="shot-img" src="works/thumbs/tank-aim.jpg" alt="" loading="lazy" />
           <span class="shot-idx">02</span>
           <span class="shot-name">装甲坦克</span>
@@ -245,7 +273,7 @@ setTimeout(function () {
           <span class="shot-go">VIEW →</span>
         </a>
 
-        <a class="shot shot-c has-img" data-idx="03" href="works/chem-equilibrium.html" target="_blank" rel="noopener">
+        <a class="shot shot-c has-img" data-idx="03" href="works/chem-equilibrium.html">
           <img class="shot-img" src="works/thumbs/chem-equilibrium.jpg" alt="" loading="lazy" />
           <span class="shot-idx">03</span>
           <span class="shot-name">化学平衡</span>
@@ -253,10 +281,11 @@ setTimeout(function () {
           <span class="shot-go">VIEW →</span>
         </a>
 
-        <a class="shot shot-d" data-idx="04" href="#" target="_blank" rel="noopener">
+        <a class="shot shot-d has-img" data-idx="04" href="works/font-workbench.html">
+          <img class="shot-img" src="works/thumbs/font-workbench.jpg" alt="" loading="lazy" />
           <span class="shot-idx">04</span>
-          <span class="shot-name">待补充</span>
-          <span class="shot-meta">—</span>
+          <span class="shot-name">双字体工作台</span>
+          <span class="shot-meta">工具 · 2026</span>
           <span class="shot-go">VIEW →</span>
         </a>
       </div>
@@ -320,8 +349,8 @@ setTimeout(function () {
 <footer class="footer" id="contact">
   <div class="footer-left">
     <!-- ✏️【改这里】页脚名字 -->
-    <strong>© 2026 江虎</strong>
-    <span class="mono dim">SITE NO.001 · 2026</span>
+    <strong>© 2026–2027 江虎</strong>
+    <span class="mono dim">SITE NO.001 · lnsn-up.github.io · v4.0</span>
   </div>
   <div class="footer-right">
     <a href="mailto:aichicucumber@gmail.com" class="mono">aichicucumber@gmail.com</a>

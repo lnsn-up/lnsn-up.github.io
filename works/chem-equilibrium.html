@@ -1,7 +1,9 @@
-```html
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark" data-work-theme="dark">
 <head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230A0A0A'/%3E%3Ctext x='50' y='71' font-size='52' font-family='monospace' font-weight='700' fill='%23F8F9FA' text-anchor='middle'%3EJH%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#08090a">
+<script src="works-chrome.js"></script>
 <script id="lumi-getcssvar">
 window.getCssVar = window.getCssVar || function(name) {
   try {
@@ -103,15 +105,15 @@ window.getCssVar = window.getCssVar || function(name) {
  *    .lumi-* control has a functional CSS glyph dependency on it, and the
  *    icon ban forbids decorative icons (Decision D2).
  * ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+/* Self-hosted system font stack (zero Google Fonts CDN dependency) */
 
 /* ============================================================
  * 2. LIGHT TOKENS (:root)
  * ============================================================ */
 :root {
-  --body-bg: transparent;
-  --ff-sans: 'Google Sans Flex', 'Google Sans Text', 'Google Sans', sans-serif;
-  --ff-mono: 'Google Sans Code', 'Google Sans Mono', monospace;
+  --body-bg: #f8f9fa;
+  --ff-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --ff-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   --lumi-sys-spacing--xxs: 2px;
   --lumi-sys-spacing--xs: 4px;
@@ -535,6 +537,7 @@ button.active, button.is-active, button.selected, button.is-selected, button[ari
 .lumi-slider:focus { outline: none; }
 .lumi-slider::-webkit-slider-runnable-track { height: 4px; --thumb-center: calc(14px + (100% - 28px) * (var(--progress, 50%) / 100%)); --active-end: calc(var(--thumb-center) - 8px + (var(--progress, 50%) / 100%) * 6px); background-image: radial-gradient(circle at calc(100% - 18px) center, var(--lumi-sys-color--on-surface-variant, #757575) 2px, transparent 2.5px), linear-gradient( to right, transparent 0, transparent 14px, var(--lumi-sys-color--on-surface-default, #000000) 14px, var(--lumi-sys-color--on-surface-default, #000000) var(--active-end), transparent var(--active-end), transparent calc(var(--thumb-center) + 8px), var(--lumi-sys-color--stroke-default, rgba(0, 0, 0, 0.12)) calc(var(--thumb-center) + 8px), var(--lumi-sys-color--stroke-default, rgba(0, 0, 0, 0.12)) calc(100% - 16px), transparent calc(100% - 16px), transparent 100% ); border-radius: var(--lumi-sys-shape--full, 999px); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; }
 .lumi-slider::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; border-radius: 50%; background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect x='14' y='6' width='4' height='20' rx='2' fill='%23000000'/%3E%3C/svg%3E"); background-size: 32px 32px; background-repeat: no-repeat; background-position: center center; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; box-sizing: border-box; margin-top: -14px; cursor: pointer; transition: background-color 0.15s; }
+:root[data-theme="dark"] .lumi-slider::-webkit-slider-thumb { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect x='14' y='6' width='4' height='20' rx='2' fill='%23f7f7f8'/%3E%3C/svg%3E"); }
 .lumi-slider:hover::-webkit-slider-thumb { background-color: var(--lumi-sys-color--on-surface-low, rgba(0, 0, 0, 0.08)); }
 .lumi-slider:active::-webkit-slider-thumb { background-color: var(--lumi-sys-color--on-surface-low, rgba(0, 0, 0, 0.12)); }
 .lumi-slider:disabled { opacity: var(--lumi-sys-opacity-state--disabled, 0.38); cursor: not-allowed; }
@@ -915,13 +918,111 @@ button.active, button.is-active, button.selected, button.is-selected, button[ari
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>重铬酸根与铬酸根化学平衡仿真</title>
+  <title>重铬酸根与铬酸根化学平衡仿真 · 江虎</title>
   <style>
+    /* Page shell + TALOS top bar */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #08090a;
+      color: var(--on-surface, #e0e0e0);
+      font-family: var(--ff-sans);
+    }
+    html[data-work-theme="light"] body {
+      background: #f8f9fa;
+    }
+    .talos-standalone-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 11, 13, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    html[data-work-theme="light"] .talos-standalone-bar {
+      border-bottom-color: rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .talos-standalone-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .talos-standalone-left,
+    .talos-standalone-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .talos-standalone-title {
+      font-family: var(--ff-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.62);
+    }
+    html[data-work-theme="light"] .talos-standalone-title {
+      color: rgba(0, 0, 0, 0.56);
+    }
+    .talos-header-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    html[data-work-theme="light"] .talos-header-sep {
+      background: rgba(0, 0, 0, 0.12);
+    }
+    .talos-back-btn,
+    .talos-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px !important;
+      height: 28px;
+      padding: 0 10px !important;
+      border-radius: 6px !important;
+      font-family: var(--ff-mono) !important;
+      font-size: 11px !important;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      color: #ebecef !important;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .talos-back-btn:hover,
+    .talos-theme-btn:hover {
+      background: #f7f7f8 !important;
+      border-color: #f7f7f8 !important;
+      color: #08090a !important;
+    }
+    html[data-work-theme="light"] .talos-back-btn,
+    html[data-work-theme="light"] .talos-theme-btn {
+      border-color: rgba(0, 0, 0, 0.14) !important;
+      background: rgba(0, 0, 0, 0.04) !important;
+      color: #111827 !important;
+    }
+    html[data-work-theme="light"] .talos-back-btn:hover,
+    html[data-work-theme="light"] .talos-theme-btn:hover {
+      background: #0a0a0a !important;
+      border-color: #0a0a0a !important;
+      color: #ffffff !important;
+    }
+
     /* Widget specific structural glue */
     .widget-container {
       width: 100%;
+      max-width: 780px !important;
+      margin: 22px auto 40px;
       min-height: 280px;
-      padding-inline: 0;
+      padding-inline: 20px !important;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
@@ -1057,7 +1158,7 @@ button.active, button.is-active, button.selected, button.is-selected, button[ari
 })();
 </script>
 </head>
-<body>
+<body data-work-code="TALOS CHEM // Cr(VI) EQUILIBRIUM">
   <div class="widget-container">
     <!-- Header Title Card -->
     <div class="lumi-card" style="padding: var(--lumi-sys-spacing--l, 16px); background: var(--surface-bright); border-radius: var(--r-m, 12px);">
@@ -1547,4 +1648,3 @@ button.active, button.is-active, button.selected, button.is-selected, button[ari
 <script>/*luminous-slider-normalizer*/(function(){function f(r){if(!r||r.type!=='range')return;var mn=parseFloat(r.min||'0'),mx=parseFloat(r.max||'100'),v=parseFloat(r.value);if(isNaN(v))v=(mn+mx)/2;var p=mx>mn?((v-mn)/(mx-mn))*100:50;r.style.setProperty('--progress',p+'%');r.style.removeProperty('--slider-fill');}function all(){document.querySelectorAll('input[type="range"], .lumi-slider').forEach(f);}document.addEventListener('input',function(e){f(e.target);});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();})();</script>
 </body>
 </html>
-```

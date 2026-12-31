@@ -30,7 +30,7 @@
 ### 第 1 步 · 打开仓库
 
 ```
-https://github.com/jianghu-dev/jianghu-dev.github.io
+https://github.com/lnsn-up/lnsn-up.github.io
 ```
 
 ### 第 2 步 · 点开你要改的那个页面
@@ -72,7 +72,7 @@ https://github.com/jianghu-dev/jianghu-dev.github.io
 
 ### 第 7 步 · 看结果
 
-等 1 分钟，打开 <https://jianghu-dev.github.io/> ，按 `Command + Shift + R` 强制刷新。
+等 1 分钟，打开 <https://lnsn-up.github.io/> ，按 `Command + Shift + R` 强制刷新。
 
 ### 改坏了怎么退回去
 
@@ -129,13 +129,11 @@ https://github.com/jianghu-dev/jianghu-dev.github.io
 ## 3. 本地预览
 
 ```bash
-cd /Users/liuyunwen/WorkBuddy/2026-10-21-19-08-13
+cd "/Users/liuyunwen/Documents/文件/ai实用/05_互动网页与小游戏/lnsn-up.github.io"
 python3 -m http.server 8000
 ```
 
 打开 <http://localhost:8000>。或者直接双击 `index.html`（页面间跳转也正常）。
-
-> 本机有代理会拦 localhost 的 8000/8765 端口（`curl` 返回 502），打不开就直接双击文件预览。
 
 ---
 
@@ -143,15 +141,16 @@ python3 -m http.server 8000
 
 | 项         | 值                                                             |
 | --------- | ------------------------------------------------------------- |
-| 站点        | <https://jianghu-dev.github.io/>                              |
-| 仓库        | <https://github.com/jianghu-dev/jianghu-dev.github.io>        |
-| 分支 / 目录   | `main` / 根目录，Pages 已自动启用                                      |
-| 本机 Git 身份 | 江虎 · `345785505+jianghu-dev@users.noreply.github.com`（只配在本仓库） |
+| 站点        | <https://lnsn-up.github.io/>                                  |
+| 仓库        | <https://github.com/lnsn-up/lnsn-up.github.io>                |
+| 分支 / 目录   | `main` / 根目录，GitHub Pages 自动构建发布                             |
+| 版本        | `v4.0`（2026→2027 跨年大更新：离线自托管 `/works/` + 暗黑工业风深浅切换）      |
+| 本机 Git 身份 | 江虎 · `186898453+lnsn-up@users.noreply.github.com`（只配在本仓库）   |
 
 ### 更新内容
 
 ```bash
-cd /Users/liuyunwen/WorkBuddy/2026-10-21-19-08-13
+cd "/Users/liuyunwen/Documents/文件/ai实用/05_互动网页与小游戏/lnsn-up.github.io"
 git add -A && git commit -m "update content" && git push
 ```
 
@@ -208,7 +207,7 @@ UI 参照 Vercel 开源的 Geist 设计系统：发丝线 + 阴影当边框、�
 
 ## 7. 绑定自己的域名（可选）
 
-1. 域名商处加 CNAME 记录：`www` → `jianghu-dev.github.io`。
+1. 域名商处加 CNAME 记录：`www` → `lnsn-up.github.io`。
 2. 本目录新建文件 `CNAME`，内容一行：`www.你的域名.com`（不带 https://）。
 3. `git add CNAME && git commit -m "add domain" && git push`。
 4. 仓库 Settings → Pages → Custom domain 填同域名，勾选 Enforce HTTPS。

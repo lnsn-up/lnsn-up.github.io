@@ -29,6 +29,19 @@
   var raf = null;
   var running = true;
   var lastTs = 0;
+  var pulses = [];
+
+  window.triggerEpochPulse = function (x, y) {
+    if (reduce) return;
+    pulses.push({
+      x: typeof x === 'number' ? x : W * 0.5,
+      y: typeof y === 'number' ? y : H * 0.38,
+      t: 0,
+      dur: 2.35,
+      maxR: Math.hypot(W, H) * 0.72
+    });
+    if (pulses.length > 4) pulses.shift();
+  };
 
   /* 等值线层数 / 取值范围 / 噪声尺度 */
   var LEVELS = 6;
@@ -129,6 +142,53 @@
       march(level);
       ctx.stroke();
     }
+
+    if (pulses.length) {
+      drawPulses();
+    }
+  }
+
+  function drawPulses() {
+    for (var p = pulses.length - 1; p >= 0; p--) {
+      var wave = pulses[p];
+      var progress = wave.t / wave.dur;
+      if (progress >= 1) {
+        pulses.splice(p, 1);
+        continue;
+      }
+      var ease = 1 - Math.pow(1 - progress, 3);
+      var r = 18 + ease * wave.maxR;
+      var fade = (1 - progress) * (1 - progress);
+
+      ctx.save();
+      /* Outer monochrome survey wavefront */
+      ctx.strokeStyle = 'rgba(247, 247, 248, ' + (fade * 0.34).toFixed(3) + ')';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      /* Inner Ship-Red epoch telemetry ring */
+      var rInner = Math.max(4, r - 14);
+      ctx.strokeStyle = 'rgba(255, 90, 79, ' + (fade * 0.42).toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 7]);
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, rInner, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* Four cardinal survey ticks on the ring */
+      ctx.strokeStyle = 'rgba(255, 255, 255, ' + (fade * 0.5).toFixed(3) + ')';
+      ctx.beginPath();
+      var tk = 7;
+      ctx.moveTo(wave.x - r - tk, wave.y); ctx.lineTo(wave.x - r + tk, wave.y);
+      ctx.moveTo(wave.x + r - tk, wave.y); ctx.lineTo(wave.x + r + tk, wave.y);
+      ctx.moveTo(wave.x, wave.y - r - tk); ctx.lineTo(wave.x, wave.y - r + tk);
+      ctx.moveTo(wave.x, wave.y + r - tk); ctx.lineTo(wave.x, wave.y + r + tk);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   function march(level) {
@@ -192,7 +252,11 @@
     lastTs = ts;
     if (dt > 64) dt = 64;
     /* 每秒推进一点：漂移速度由 OCTAVES 里的 vx/vy 决定 */
-    clock += dt / 1000;
+    var dtSec = dt / 1000;
+    clock += dtSec;
+    for (var p = 0; p < pulses.length; p++) {
+      pulses[p].t += dtSec;
+    }
     draw();
     if (running) raf = requestAnimationFrame(loop);
   }
